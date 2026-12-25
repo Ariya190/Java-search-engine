@@ -1,0 +1,1 @@
+Information retrieval systems and search engines index massive collections of documents to deliver fast and relevant results. Core components of a search engine include a tokenizer, an inverted index, and a ranking model such as TF-IDF. Caching frequent queries in memory further improves search latency and overall system throughput.
