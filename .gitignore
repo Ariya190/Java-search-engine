@@ -1,0 +1,11 @@
+# Compiled Java class files
+*.class
+
+# Encrypted index binary files
+*.enc
+
+# IDE and OS files
+.vscode/
+.idea/
+*.iml
+.DS_Store
