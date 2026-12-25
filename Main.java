@@ -12,6 +12,7 @@ public class Main {
         Tokenizer tokenizer = new Tokenizer();
         InvertedIndex searchEngine = new InvertedIndex(tokenizer);
         Scanner scanner = new Scanner(System.in);
+
         System.out.print("Enter folder path to index (press Enter for default 'data'): ");
         String folderInput = scanner.nextLine().trim();
         String targetFolder = folderInput.isEmpty() ? "data" : folderInput;
@@ -19,29 +20,31 @@ public class Main {
         Path dataFolder = Paths.get(targetFolder);
         loadDocumentsFromDirectory(dataFolder, searchEngine);
 
-        System.out.println("\n=== J-Search Engine Ready ===");
+        System.out.println("\n=== Java-Search Engine (TF-IDF Ranked Mode) ===");
         System.out.println("Total Indexed Documents: " + searchEngine.getDocumentCount());
 
         while (true) {
-            System.out.print("\nSearch keyword (or 'exit'): ");
+            System.out.print("\nSearch query (or 'exit'): ");
             String input = scanner.nextLine();
 
             if ("exit".equalsIgnoreCase(input.trim())) {
                 System.out.println("Shutting down...");
                 break;
             }
-
-            Set<Integer> results = searchEngine.search(input);
+            Set<SearchResult> results = searchEngine.search(input);
 
             if (results.isEmpty()) {
                 System.out.println("No match found.");
             } else {
-                System.out.println("Found in " + results.size() + " document(s):");
-                for (int id : results) {
-                    System.out.println(" -> [ID: " + id + "] " + searchEngine.getDocumentName(id));
+                System.out.println("Ranked Results (" + results.size() + " document(s)):");
+                int rank = 1;
+                for (SearchResult res : results) {
+                    System.out.printf(" #%d [Score: %.4f] %s (ID: %d)%n",
+                            rank++, res.getScore(), res.getDocName(), res.getDocId());
                 }
             }
         }
+
         scanner.close();
     }
 
@@ -53,7 +56,6 @@ public class Main {
 
         try (Stream<Path> paths = Files.list(folderPath)) {
             int docId = 1;
-
             var txtFiles = paths
                     .filter(Files::isRegularFile)
                     .filter(path -> path.toString().toLowerCase().endsWith(".txt"))
@@ -65,7 +67,6 @@ public class Main {
                 engine.addDocument(docId, fileName, content);
                 docId++;
             }
-
         } catch (IOException e) {
             System.err.println("Error reading files from directory: " + e.getMessage());
         }
