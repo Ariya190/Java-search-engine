@@ -1,12 +1,15 @@
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class InvertedIndex {
+public class InvertedIndex implements Serializable {
+    private static final long serialVersionUID = 1L;
     private final Map<String, Map<Integer, Integer>> index;
     private final Map<Integer, String> documentNames;
     private final Map<Integer, Integer> documentLengths;
@@ -27,11 +30,11 @@ public class InvertedIndex {
             docFrequencies.put(docId, docFrequencies.getOrDefault(docId, 0) + 1);
         }
     }
-    public Set<SearchResult> search(String query) {
-        List<String> queryTokens = tokenizer.tokenize(query);
+    public List<SearchResult> search(String query) {
+        Set<String> queryTokens = new LinkedHashSet<>(tokenizer.tokenize(query));
 
         if (queryTokens.isEmpty() || documentNames.isEmpty()) {
-            return Collections.emptySet();
+            return Collections.emptyList();
         }
 
         int totalDocs = documentNames.size();
@@ -58,8 +61,7 @@ public class InvertedIndex {
             int docId = entry.getKey();
             rankedResults.add(new SearchResult(docId, documentNames.get(docId), entry.getValue()));
         }
-        Collections.sort(new ArrayList<>(rankedResults));
-        return rankedResults;
+        return new ArrayList<>(rankedResults);
     }
 
     public int getDocumentCount() {

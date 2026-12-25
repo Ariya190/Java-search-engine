@@ -1,7 +1,9 @@
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-public class Tokenizer {
+public class Tokenizer implements Serializable {
+    private static final long serialVersionUID = 1L;
     private final Set<String> stopWords = Set.of(
         "a", "an", "the", "and", "or", "but", "if", "then", "else",
         "for", "while", "of", "in", "on", "at", "to", "from"
